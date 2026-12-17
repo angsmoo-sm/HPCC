@@ -1800,16 +1800,13 @@
       memberList.forEach(([name, data], idx) => {
         const medalMap = ['<span class="text-lg sm:text-2xl">🥇</span>', '<span class="text-lg sm:text-2xl">🥈</span>', '<span class="text-lg sm:text-2xl">🥉</span>'];
         const badgeHtml = medalMap[idx] || `<span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-200">${idx + 1}</span>`;
-        const gTag = data.gender === "F"
-          ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded gender-tag-female text-[10px] font-black">여</span>`
-          : `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded gender-tag-male text-[10px] font-black">남</span>`;
 
         const tr = document.createElement("tr");
         tr.className = `${idx === 0 ? "bg-amber-50/50 hover:bg-amber-50" : "hover:bg-slate-50"} transition-colors duration-150 cursor-pointer`;
         tr.addEventListener("click", () => openMemberDetailModal(name));
         tr.innerHTML = `
           <td class="p-2.5 sm:p-4 text-center">${badgeHtml}</td>
-          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base">${escapeHtml(name)}${gTag}</td>
+          <td class="p-2.5 sm:p-4 font-extrabold text-slate-950 text-xs sm:text-base">${escapeHtml(name)}</td>
           <td class="p-2.5 sm:p-4 text-center"><span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-800 rounded-lg text-[10px] sm:text-xs font-bold border border-slate-200">${data.lastDate}</span></td>
           <td class="p-2.5 sm:p-4 font-black text-emerald-800 text-right pr-4 sm:pr-8 text-xs sm:text-base">${data.count}<span class="text-[10px] sm:text-xs font-bold text-slate-600 ml-1">회</span></td>
         `;
