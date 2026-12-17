@@ -3,240 +3,244 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HPCC 일정표 &amp; 참석 현황</title>
-
-  <link rel="icon" href="./og-thumbnail.png">
-  <link rel="apple-touch-icon" href="./og-thumbnail.png">
-
-  <meta property="og:title" content="HPCC 일정표 &amp; 참석 현황">
-  <meta property="og:description" content="HPCC 정기모임·교류전·번개 일정 확인, 참가 신청 및 대회 입상 기록">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="./og-thumbnail.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,{
-    %22name%22: %22HPCC 일정표%22,
-    %22short_name%22: %22HPCC%22,
-    %22start_url%22: %22./%22,
-    %22display%22: %22standalone%22,
-    %22background_color%22: %22%23f4f6f5%22,
-    %22theme_color%22: %22%23065f46%22,
-    %22icons%22: [{
-      %22src%22: %22./og-thumbnail.png%22,
-      %22sizes%22: %22512x512%22,
-      %22type%22: %22image/png%22
-    }]
-  }">
-
+  <title>HPCC 일정 및 참석현황 기록지</title>
   <script>
     (function () {
       try {
-        const savedTheme = localStorage.getItem("hpcc_club_theme_v1");
-        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const isDark = savedTheme === "dark" || (savedTheme !== "light" && prefersDark);
-        if (isDark) {
+        var savedTheme = localStorage.getItem("hpcc_club_theme_v1");
+        if (savedTheme === "dark") {
           document.documentElement.classList.add("dark");
         }
       } catch (e) {}
     })();
   </script>
-
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background: #f4f6f5;
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f4f6f8;
       color: #0f172a;
-      word-break: keep-all;
-      transition: background-color 0.2s ease, color 0.2s ease;
       -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
-
-    input,
-    textarea,
-    select,
-    [contenteditable="true"] {
+    input, textarea, select, [contenteditable="true"] {
       -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
     }
 
-    button,
-    [role="button"],
-    a,
-    #calendarCardSection,
-    #calendarDisplayContainer,
-    #attendeeTableBody tr,
-    #modalEventDetailBody,
-    #memberDetailBody {
-      -webkit-touch-callout: none;
+    @keyframes calendarSlideNext {
+      from {
+        opacity: 0.35;
+        transform: translateX(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes calendarSlidePrev {
+      from {
+        opacity: 0.35;
+        transform: translateX(-18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .slide-next {
+      animation: calendarSlideNext 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-prev {
+      animation: calendarSlidePrev 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .surface-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
-    }
-    .attendee-chip-fixed {
-      height: 36px;
-    }
-    @keyframes slideFromRight {
-      from { opacity: 0.35; transform: translateX(30px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes slideFromLeft {
-      from { opacity: 0.35; transform: translateX(-30px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .slide-next {
-      animation: slideFromRight 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .slide-prev {
-      animation: slideFromLeft 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background-color: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -12px rgba(15, 23, 42, 0.08);
     }
 
-    /* 모임 구분 배지 커스텀 컬러 (정기=초록 / 교류=파랑 / 번개=노랑·앰버) */
+    /* 모임 구분 컬러: 정기(코랄/오렌지), 교류(블루/스카이), 번개(퍼플/라벤더) */
     .cat-badge-regular {
-      background-color: #d1fae5;
-      color: #064e3b;
-      border-color: #6ee7b7;
+      background-color: #fff1eb;
+      color: #9a3412;
+      border-color: #fdba74;
     }
     .cat-badge-exchange {
-      background-color: #dbeafe;
+      background-color: #eff6ff;
       color: #1e3a8a;
       border-color: #93c5fd;
     }
     .cat-badge-lightning {
-      background-color: #fef08a;
-      color: #713f12;
-      border-color: #facc15;
+      background-color: #f5f3ff;
+      color: #5b21b6;
+      border-color: #c4b5fd;
     }
 
     .cat-cal-regular {
-      background-color: #dcfce7;
-      color: #064e3b;
-      border: 1px solid #86efac;
-    }
-    .cat-cal-regular:hover {
-      background-color: #bbf7d0;
+      background-color: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
     }
     .cat-cal-exchange {
       background-color: #dbeafe;
-      color: #1e3a8a;
+      color: #1e40af;
       border: 1px solid #93c5fd;
     }
-    .cat-cal-exchange:hover {
-      background-color: #bfdbfe;
-    }
     .cat-cal-lightning {
-      background-color: #fef9c3;
-      color: #713f12;
-      border: 1px solid #fde047;
-    }
-    .cat-cal-lightning:hover {
-      background-color: #fef08a;
+      background-color: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
     }
 
-    /* 다크모드 스타일 오버라이드 */
-    html.dark {
-      color-scheme: dark;
+    /* 성별 색상: 남자 = 아주 연한 파스텔 에메랄드, 여자 = 아주 연한 파스텔 개나리 */
+    .gender-chip-male {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
     }
+    .gender-chip-female {
+      background-color: #fefce8;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+
+    .gender-name-male {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .gender-name-female {
+      background-color: #fefce8;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .gender-tag-male {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .gender-tag-female {
+      background-color: #fefce8;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    /* 참가 신청 모달 참석자 명단 칩 높이 (3열 컴팩트 조정) */
+    .attendee-chip-fixed {
+      height: 32px;
+      min-height: 32px;
+      max-height: 32px;
+      line-height: 1.15;
+    }
+
+    /* 다크모드 스타일 */
     html.dark body {
-      background: #0b1120;
+      background-color: #0b1120;
       color: #f1f5f9;
     }
     html.dark .surface-card {
-      background: #111827;
-      border-color: #1f2937;
-      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
-    }
-    html.dark .cat-badge-regular,
-    html.dark .cat-cal-regular {
-      background-color: rgba(16, 185, 129, 0.25);
-      color: #a7f3d0;
-      border-color: rgba(52, 211, 153, 0.5);
-    }
-    html.dark .cat-cal-regular:hover {
-      background-color: rgba(16, 185, 129, 0.35);
-    }
-    html.dark .cat-badge-exchange,
-    html.dark .cat-cal-exchange {
-      background-color: rgba(59, 130, 246, 0.28);
-      color: #bfdbfe;
-      border-color: rgba(96, 165, 250, 0.55);
-    }
-    html.dark .cat-cal-exchange:hover {
-      background-color: rgba(59, 130, 246, 0.38);
-    }
-    html.dark .cat-badge-lightning,
-    html.dark .cat-cal-lightning {
-      background-color: rgba(234, 179, 8, 0.28);
-      color: #fef08a;
-      border-color: rgba(250, 204, 21, 0.55);
-    }
-    html.dark .cat-cal-lightning:hover {
-      background-color: rgba(234, 179, 8, 0.38);
-    }
-
-    html.dark .bg-white {
       background-color: #111827 !important;
-      color: #f8fafc !important;
+      border-color: #1f2937 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px -12px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/95 {
+      background-color: #111827 !important;
+      color: #f1f5f9 !important;
     }
     html.dark .bg-slate-50,
-    html.dark .bg-slate-50\/80,
-    html.dark .bg-slate-100,
-    html.dark .bg-slate-100\/70 {
+    html.dark .bg-slate-50\/80 {
       background-color: #1e293b !important;
       color: #f1f5f9 !important;
+    }
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/70 {
+      background-color: #1f2937 !important;
+      color: #e2e8f0 !important;
     }
     html.dark .bg-slate-200 {
       background-color: #334155 !important;
       color: #f8fafc !important;
     }
-    html.dark .hover\:bg-slate-50:hover,
-    html.dark .hover\:bg-slate-100:hover,
-    html.dark .hover\:bg-slate-200:hover,
-    html.dark .hover\:bg-slate-300:hover {
-      background-color: #475569 !important;
+    html.dark .bg-slate-800 {
+      background-color: #334155 !important;
       color: #ffffff !important;
     }
-    html.dark .hover\:bg-emerald-50:hover,
-    html.dark .hover\:bg-emerald-50\/30:hover,
-    html.dark .hover\:bg-emerald-50\/60:hover {
-      background-color: rgba(16, 185, 129, 0.16) !important;
-    }
     html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/30,
     html.dark .bg-emerald-50\/40,
+    html.dark .bg-emerald-50\/60,
     html.dark .bg-emerald-50\/70,
     html.dark .bg-emerald-50\/80 {
       background-color: rgba(16, 185, 129, 0.16) !important;
       color: #a7f3d0 !important;
     }
-    html.dark .bg-emerald-100,
-    html.dark .hover\:bg-emerald-100:hover,
-    html.dark .hover\:bg-emerald-100\/70:hover {
+    html.dark .bg-emerald-100 {
       background-color: rgba(16, 185, 129, 0.24) !important;
       color: #d1fae5 !important;
     }
     html.dark .bg-amber-50,
-    html.dark .bg-amber-50\/50,
-    html.dark .bg-amber-50\/75 {
+    html.dark .bg-amber-50\/50 {
       background-color: rgba(245, 158, 11, 0.16) !important;
       color: #fde68a !important;
     }
     html.dark .bg-amber-100 {
-      background-color: rgba(245, 158, 11, 0.25) !important;
-      color: #fef08a !important;
+      background-color: rgba(245, 158, 11, 0.24) !important;
+      color: #fef3c7 !important;
     }
-    html.dark .bg-sky-50,
+    html.dark .bg-orange-50\/20,
+    html.dark .bg-orange-50\/75 {
+      background-color: rgba(249, 115, 22, 0.18) !important;
+      color: #fed7aa !important;
+    }
+    html.dark .bg-purple-50,
+    html.dark .bg-purple-50\/75,
+    html.dark .bg-violet-50\/70 {
+      background-color: rgba(139, 92, 246, 0.18) !important;
+      color: #ddd6fe !important;
+    }
+
+    /* 다크모드: 모임 구분 배지 & 달력 아이템 */
+    html.dark .cat-badge-regular,
+    html.dark .cat-cal-regular {
+      background-color: rgba(249, 115, 22, 0.20) !important;
+      color: #fed7aa !important;
+      border-color: rgba(251, 146, 60, 0.55) !important;
+    }
+    html.dark .cat-badge-exchange,
+    html.dark .cat-cal-exchange {
+      background-color: rgba(59, 130, 246, 0.22) !important;
+      color: #bfdbfe !important;
+      border-color: rgba(96, 165, 250, 0.55) !important;
+    }
+    html.dark .cat-badge-lightning,
+    html.dark .cat-cal-lightning {
+      background-color: rgba(139, 92, 246, 0.22) !important;
+      color: #ddd6fe !important;
+      border-color: rgba(167, 139, 250, 0.55) !important;
+    }
+
+    /* 다크모드: 성별 색상 (아주 연한 파스텔 에메랄드 / 개나리 유지) */
+    html.dark .gender-chip-male,
+    html.dark .gender-name-male,
+    html.dark .gender-tag-male {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      color: #a7f3d0 !important;
+      border-color: rgba(110, 231, 183, 0.45) !important;
+    }
+    html.dark .gender-chip-female,
+    html.dark .gender-name-female,
+    html.dark .gender-tag-female {
+      background-color: rgba(250, 204, 21, 0.14) !important;
+      color: #fef08a !important;
+      border-color: rgba(253, 224, 71, 0.45) !important;
+    }
     html.dark .bg-sky-50\/75 {
       background-color: rgba(14, 165, 233, 0.20) !important;
       color: #bae6fd !important;
@@ -263,14 +267,8 @@
       color: #ffe4e6 !important;
     }
     html.dark .bg-pink-50,
-    html.dark .bg-pink-50\/70 {
-      background-color: rgba(236, 72, 153, 0.20) !important;
-      color: #fbcfe8 !important;
-    }
-    html.dark .bg-pink-100 {
-      background-color: rgba(236, 72, 153, 0.28) !important;
-      color: #fce7f3 !important;
-    }
+    html.dark .bg-pink-50\/70,
+    html.dark .bg-pink-100,
     html.dark .bg-indigo-50,
     html.dark .bg-indigo-50\/70,
     html.dark .bg-teal-50,
@@ -304,7 +302,9 @@
     html.dark .border-rose-200,
     html.dark .border-rose-300,
     html.dark .border-pink-200,
-    html.dark .border-pink-300 {
+    html.dark .border-pink-300,
+    html.dark .border-orange-200,
+    html.dark .border-purple-200 {
       border-color: #475569 !important;
     }
     html.dark .text-slate-950,
@@ -340,21 +340,29 @@
     html.dark .text-blue-700 {
       color: #93c5fd !important;
     }
+    html.dark .text-orange-950,
+    html.dark .text-orange-900,
+    html.dark .text-orange-700 {
+      color: #fdba74 !important;
+    }
+    html.dark .text-purple-950,
+    html.dark .text-purple-900,
+    html.dark .text-purple-700 {
+      color: #e9d5ff !important;
+    }
     html.dark .text-indigo-900,
     html.dark .text-indigo-700,
     html.dark .text-violet-700,
-    html.dark .text-purple-700,
     html.dark .text-fuchsia-700,
     html.dark .text-pink-950,
     html.dark .text-pink-900,
     html.dark .text-pink-700,
-    html.dark .text-orange-700,
     html.dark .text-yellow-700,
     html.dark .text-lime-700,
     html.dark .text-teal-700,
     html.dark .text-cyan-700,
     html.dark .text-stone-700 {
-      color: #fbcfe8 !important;
+      color: #e2e8f0 !important;
     }
     html.dark .text-rose-800,
     html.dark .text-rose-700 {
@@ -440,7 +448,7 @@
     </section>
 
     <!-- 1. 월별 모임 일정표 -->
-    <div id="calendarCardSection" class="surface-card p-2 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4 select-none touch-pan-y">
+    <div id="calendarCardSection" class="surface-card p-2.5 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4 select-none touch-pan-y">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 pb-3 sm:pb-4 gap-2 px-1 sm:px-0">
         <div class="space-y-0.5 min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -488,18 +496,18 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm font-black text-emerald-950 cursor-pointer select-none">
-            <input type="checkbox" id="statIncludeRegular" checked onchange="handleStatsFilterChange()" class="w-4 h-4 rounded accent-emerald-700 cursor-pointer">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl cat-badge-regular border text-xs sm:text-sm font-black cursor-pointer select-none">
+            <input type="checkbox" id="statIncludeRegular" checked onchange="handleStatsFilterChange()" class="w-4 h-4 rounded accent-orange-600 cursor-pointer">
             <span>정기모임</span>
           </label>
 
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs sm:text-sm font-black text-blue-950 cursor-pointer select-none">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl cat-badge-exchange border text-xs sm:text-sm font-black cursor-pointer select-none">
             <input type="checkbox" id="statIncludeExchange" onchange="handleStatsFilterChange()" class="w-4 h-4 rounded accent-blue-600 cursor-pointer">
             <span>교류전 포함</span>
           </label>
 
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm font-black text-amber-950 cursor-pointer select-none">
-            <input type="checkbox" id="statIncludeLightning" onchange="handleStatsFilterChange()" class="w-4 h-4 rounded accent-amber-500 cursor-pointer">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl cat-badge-lightning border text-xs sm:text-sm font-black cursor-pointer select-none">
+            <input type="checkbox" id="statIncludeLightning" onchange="handleStatsFilterChange()" class="w-4 h-4 rounded accent-purple-600 cursor-pointer">
             <span>번개 포함</span>
           </label>
         </div>
@@ -1166,7 +1174,16 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      syncThemeIcon();
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyThemeMode(savedTheme === "dark", false);
+        } else {
+          syncThemeIcon();
+        }
+      } catch (e) {
+        syncThemeIcon();
+      }
       ensureRootHistoryState();
       initClientIdentity();
       initMonthSwipe();
@@ -1229,13 +1246,22 @@
 
     function getAttendeeGenderChipStyle(gender, isSelected, isMine) {
       const g = normalizeGender(gender);
-      const selectedRing = isSelected ? " ring-2 ring-emerald-600/40" : "";
+      const selectedRing = isSelected ? " ring-2 ring-emerald-700/60" : "";
       const mineAccent = isMine ? " font-black" : "";
 
       if (g === "F") {
-        return `border-pink-300 bg-pink-50 hover:bg-pink-100/80 text-pink-950${selectedRing}${mineAccent}`;
+        return `gender-chip-female${selectedRing}${mineAccent}`;
       }
-      return `border-blue-300 bg-blue-50 hover:bg-blue-100/80 text-blue-950${selectedRing}${mineAccent}`;
+      return `gender-chip-male${selectedRing}${mineAccent}`;
+    }
+
+    function getAttendeeNameBadgeStyle(gender, isMine = false, isTargetHighlight = false) {
+      const g = normalizeGender(gender);
+      const baseCls = g === "F" ? "gender-name-female" : "gender-name-male";
+      const ringCls = isTargetHighlight
+        ? " ring-2 ring-emerald-700 font-black"
+        : (isMine ? " ring-1 ring-emerald-700/60 font-black" : " font-extrabold");
+      return `${baseCls}${ringCls}`;
     }
 
     function getTodayDateStr() {
@@ -1363,9 +1389,9 @@
     }
 
     function formatMobileCompactLabel(evt) {
-      const startHH = parseHourFromTimeStr(evt.time, Number(DEFAULT_START_HOUR));
+      const startH = parseHourFromTimeStr(evt.time, Number(DEFAULT_START_HOUR)).replace(/^0/, "") || "0";
       const shortKind = getCategoryShortLabel(evt.category);
-      return `${shortKind} ${startHH}시`;
+      return `${shortKind} ${startH}`;
     }
 
     function normalizeCanceledNames(rawCanceled) {
@@ -2124,7 +2150,7 @@
       container.appendChild(monthBanner);
 
       const grid = document.createElement("div");
-      grid.className = "grid grid-cols-7 gap-[2px] sm:gap-2 text-center w-full";
+      grid.className = "grid grid-cols-7 gap-0.5 sm:gap-2 text-center w-full";
 
       ["일", "월", "화", "수", "목", "금", "토"].forEach((day, idx) => {
         const h = document.createElement("div");
@@ -2153,7 +2179,7 @@
       const effectiveRows = Math.max(2, maxEventsInMonth);
       const isMobile = window.innerWidth < 640;
       const cellMinHeight = isMobile
-        ? (20 + effectiveRows * 20 + 4)
+        ? (20 + effectiveRows * 19 + 4)
         : (26 + effectiveRows * 24 + 6);
 
       for (let i = 0; i < firstDay; i++) {
@@ -2180,7 +2206,7 @@
         const clickable = hasEvents || isAdminMode;
 
         dayCell.style.minHeight = `${cellMinHeight}px`;
-        dayCell.className = `${isToday ? "border-2 border-emerald-700" : isFirstSaturday ? "border border-emerald-300 bg-emerald-50/30" : "border border-slate-200 bg-white"} p-[3px] sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left transition overflow-hidden gap-1 ${clickable ? "cursor-pointer hover:bg-emerald-50/40" : ""}`;
+        dayCell.className = `${isToday ? "border-2 border-emerald-700" : isFirstSaturday ? "border border-orange-300 bg-orange-50/20" : "border border-slate-200 bg-white"} p-1 sm:p-1.5 rounded-md sm:rounded-xl flex flex-col justify-start text-left transition overflow-hidden gap-1 ${clickable ? "cursor-pointer hover:bg-emerald-50/40" : ""}`;
 
         if (clickable) {
           dayCell.onclick = () => {
@@ -2207,8 +2233,8 @@
           const mineBadge = isMyEvent(evt) ? " ring-1 ring-emerald-600" : "";
           const shortKind = getCategoryShortLabel(evt.category);
 
-          eventsHTML += `<div class="shrink-0 h-[18px] sm:h-[22px] ${calCategoryCls}${mineBadge} px-[2px] sm:px-1.5 rounded-md text-[8.5px] sm:text-[11px] leading-none font-black flex items-center overflow-hidden transition">
-            <div class="sm:hidden w-full tracking-tighter whitespace-nowrap text-center">
+          eventsHTML += `<div class="shrink-0 h-[17px] sm:h-[22px] ${calCategoryCls}${mineBadge} px-0.5 sm:px-1.5 rounded-md text-[9px] sm:text-[11px] leading-none font-black flex items-center overflow-hidden transition">
+            <div class="sm:hidden truncate w-full tracking-tighter">
               <span>${escapeHtml(mobileCompact)}</span>
             </div>
             <div class="hidden sm:flex items-center justify-between gap-1 w-full">
@@ -2286,12 +2312,8 @@
         } else {
           attendeesContentHtml = evt.attendees
             .map((a) => {
-              const g = normalizeGender(a.gender);
-              const mineRing = isMyAttendee(a) ? " ring-1 ring-emerald-600/70" : "";
-              const badgeCls = g === "F"
-                ? `bg-pink-100 text-pink-950 border border-pink-200${mineRing}`
-                : `bg-blue-100 text-blue-950 border border-blue-200${mineRing}`;
-              return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-extrabold ${badgeCls}">${escapeHtml(a.name)}</span>`;
+              const badgeCls = getAttendeeNameBadgeStyle(a.gender, isMyAttendee(a), false);
+              return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs ${badgeCls}">${escapeHtml(a.name)}</span>`;
             })
             .join("");
         }
@@ -2573,7 +2595,7 @@
             <button
               type="button"
               ${canSelect ? `onclick="selectAttendeeChip('${evt.id}', '${att.id}')"` : "disabled"}
-              class="attendee-chip-fixed w-full min-w-0 px-2.5 rounded-xl border text-left text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition ${stateClass} ${canSelect ? "cursor-pointer" : "cursor-default"}"
+              class="attendee-chip-fixed w-full min-w-0 px-1.5 sm:px-2 rounded-xl border text-left text-[11px] sm:text-xs font-extrabold flex items-center gap-0.5 sm:gap-1 transition ${stateClass} ${canSelect ? "cursor-pointer" : "cursor-default"}"
             >
               <span class="shrink-0 opacity-75 font-black">${idx + 1}.</span>
               <span class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">${escapeHtml(att.name)}</span>
@@ -2581,7 +2603,7 @@
           `;
         }).join("");
 
-        attendeesGridHtml = `<div class="grid grid-cols-2 gap-1.5">${chipsHtml}</div>`;
+        attendeesGridHtml = `<div class="grid grid-cols-3 gap-1 sm:gap-1.5">${chipsHtml}</div>`;
       }
 
       const canceledList = normalizeCanceledNames(evt.canceledNames);
@@ -2952,12 +2974,8 @@
             const attendeesHtml = evt.attendees
               .map((a) => {
                 const isTarget = a.name.trim() === memberName;
-                const g = normalizeGender(a.gender);
-                const chipCls = g === "F"
-                  ? "bg-pink-100 text-pink-950 border border-pink-200"
-                  : "bg-blue-100 text-blue-950 border border-blue-200";
-                const ringCls = isTarget ? " ring-2 ring-emerald-700 font-black" : " font-bold";
-                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs ${chipCls}${ringCls}">${escapeHtml(a.name)}</span>`;
+                const badgeCls = getAttendeeNameBadgeStyle(a.gender, isMyAttendee(a), isTarget);
+                return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs ${badgeCls}">${escapeHtml(a.name)}</span>`;
               })
               .join("");
 
@@ -3105,8 +3123,8 @@
         else if (idx === 2) { badgeHtml = '<span class="text-lg sm:text-2xl">🥉</span>'; }
 
         const gTag = data.gender === "F"
-          ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-pink-100 text-pink-950 text-[10px] font-black">여</span>`
-          : `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-blue-100 text-blue-950 text-[10px] font-black">남</span>`;
+          ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded gender-tag-female text-[10px] font-black">여</span>`
+          : `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded gender-tag-male text-[10px] font-black">남</span>`;
 
         const tr = document.createElement("tr");
         tr.className = `${rowBg} transition-colors duration-150 cursor-pointer`;
